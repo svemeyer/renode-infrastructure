@@ -337,48 +337,89 @@ namespace Antmicro.Renode.Utilities
 
         // dotnet doesn't support varags, so we can only use the 2-argument `open`
         [DllImport("libc", EntryPoint = "open", SetLastError = true)]
-        private static extern int open(IntPtr pathname, int flags);
+        public static extern int open(IntPtr pathname, int flags);
+
+        [DllImport("libc", EntryPoint = "open", SetLastError = true)]
+        public static extern int open(IntPtr pathname, int flags, int mode);
 
         [DllImport("libc", EntryPoint = "creat", SetLastError = true)]
-        private static extern int creat(IntPtr pathname, int mode);
+        public static extern int creat(IntPtr pathname, int mode);
 
         [DllImport("libc", EntryPoint = "strcpy")]
-        private static extern IntPtr strcpy(IntPtr dst, IntPtr src);
+        public static extern IntPtr strcpy(IntPtr dst, IntPtr src);
 
         [DllImport("libc", EntryPoint = "ioctl")]
-        private static extern int ioctl(int d, int request, IntPtr a);
+        public static extern int ioctl(int d, int request, IntPtr a);
 
         [DllImport("libc", EntryPoint = "ioctl", SetLastError = true)]
-        private static extern int ioctl(int d, int request, int a);
+        public static extern int ioctl(int d, int request, int a);
 
         [DllImport("libc", EntryPoint = "poll", SetLastError = true)]
-        private static extern int poll(Pollfd[] fds, ulong count, int timeout);
+        public static extern int poll(Pollfd[] fds, ulong count, int timeout);
 
         [DllImport("libc", EntryPoint = "stat", SetLastError = true)]
-        private static extern int stat(IntPtr path, out Stat stat);
+        public static extern int stat(IntPtr path, out Stat stat);
 
         [DllImport("libc", EntryPoint = "socket", SetLastError = true)]
-        private static extern int socket(int domain, int type, int protocol);
+        public static extern int socket(int domain, int type, int protocol);
 
         [DllImport("libc", EntryPoint = "setsockopt", SetLastError = true)]
-        private static extern int setsockopt(int socket, int level, int optionName, ref int optionValue, int optionLength);
+        public static extern int setsockopt(int socket, int level, int optionName, ref int optionValue, int optionLength);
 
-        [DllImport("libc", EntryPoint = "close")]
-        private static extern int close(int fd);
+        [DllImport("libc", EntryPoint = "close", SetLastError = true)]
+        public static extern int close(int fd);
 
         [DllImport("libc", EntryPoint = "write", SetLastError = true)]
-        private static extern int write(int fd, IntPtr buf, int count);
+        public static extern int write(int fd, IntPtr buf, int count);
 
-        [DllImport("libc", EntryPoint = "read")]
-        private static extern int read(int fd, IntPtr buf, int count);
+        [DllImport("libc", EntryPoint = "read", SetLastError = true)]
+        public static extern int read(int fd, IntPtr buf, int count);
 
         [DllImport("libc", EntryPoint = "strerror")]
-        private static extern IntPtr strerror(int fd);
+        public static extern IntPtr strerror(int fd);
 
         [DllImport("libc", EntryPoint = "memset")]
-        private static extern IntPtr memset(IntPtr pointer, byte value, int length);
+        public static extern IntPtr memset(IntPtr pointer, byte value, int length);
+
+        [DllImport("libc", EntryPoint = "lseek", SetLastError = true)]
+        public static extern int lseek(int fd, long offset, int origin);
+
+        // Calling __fxstat makes sure a specific layout is used for stat
+        [DllImport("libc", EntryPoint="__fxstat", SetLastError = true)]
+        unsafe public static extern int _fstat (int ver, int fd, stat_fields* stat);
+
+        [DllImport("libc", EntryPoint = "isatty", SetLastError = true)]
+        public static extern int isatty(int fd);
+
+        [DllImport("libc", EntryPoint = "chdir", SetLastError = true)]
+        public static extern int chdir(IntPtr pathname);
 
         private const int EINTR = 4;
+
+        public unsafe struct timespec
+        {
+            public long tv_sec;
+            public long tv_nsec;
+        }
+
+        public unsafe struct stat_fields //arch-x64 with types from Tmds.LibC
+        {
+            public ulong st_dev;
+            public ulong st_ino;
+            public ulong st_nlink;
+            public uint st_mode;
+            public uint st_uid;
+            public uint st_gid;
+            public uint  __pad0;
+            public ulong st_rdev;
+            public long st_size;
+            public long st_blksize;
+            public long st_blocks;
+            public timespec st_atim;
+            public timespec st_mtim;
+            public timespec st_ctim;
+            public fixed long __unused[3];
+        }
 
         #endregion
     }
