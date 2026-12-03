@@ -24,18 +24,19 @@ namespace Antmicro.Renode.Utilities
 {
     public class SocketServerProvider : IDisposable
     {
-        public SocketServerProvider(bool telnetMode = true, bool flushOnConnect = false, string serverName = "")
+        public SocketServerProvider(bool telnetMode = true, bool flushOnConnect = false, string serverName = "", bool tcpNoDelay = false)
         {
             queue = new ConcurrentQueue<byte[]>();
             enqueuedEvent = new AutoResetEvent(false);
             this.telnetMode = telnetMode;
             this.flushOnConnect = flushOnConnect;
             this.serverName = serverName;
+            this.tcpNoDelay = tcpNoDelay;
         }
 
         public void Start(int port)
         {
-            server = SocketsManager.Instance.AcquireSocket(null, AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp, new IPEndPoint(IPAddress.Any, port), listeningBacklog: 1, nameAppendix: this.serverName);
+            server = SocketsManager.Instance.AcquireSocket(null, AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp, new IPEndPoint(IPAddress.Any, port), listeningBacklog: 1, nameAppendix: this.serverName, noDelay: this.tcpNoDelay);
 
             listenerThread = new Thread(ListenerThreadBody)
             {
@@ -476,6 +477,7 @@ namespace Antmicro.Renode.Utilities
         private readonly AutoResetEvent enqueuedEvent;
         private readonly bool telnetMode;
         private readonly bool flushOnConnect;
+        private readonly bool tcpNoDelay;
         private readonly string serverName;
 
         private const int IACEscape = 255;

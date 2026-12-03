@@ -17,22 +17,22 @@ namespace Antmicro.Renode.Backends.Terminals
 {
     public static class ServerSocketTerminalExtensions
     {
-        public static void CreateServerSocketTerminal(this Emulation emulation, int port, string name, bool telnetMode = true, bool flushOnConnect = false)
+        public static void CreateServerSocketTerminal(this Emulation emulation, int port, string name, bool telnetMode = true, bool flushOnConnect = false, bool tcpNoDelay = false)
         {
             if(port < 0 || port > 65535)
             {
                 throw new RecoverableException("Port must be between 0 and 65535");
             }
-            emulation.ExternalsManager.AddExternal(new ServerSocketTerminal(port, telnetMode, flushOnConnect), name);
+            emulation.ExternalsManager.AddExternal(new ServerSocketTerminal(port, telnetMode, flushOnConnect, tcpNoDelay), name);
         }
     }
 
     [Transient]
     public class ServerSocketTerminal : BackendTerminal, IDisposable
     {
-        public ServerSocketTerminal(int port, bool telnetMode = true, bool flushOnConnect = false)
+        public ServerSocketTerminal(int port, bool telnetMode = true, bool flushOnConnect = false, bool tcpNoDelay = false)
         {
-            server = new SocketServerProvider(telnetMode, flushOnConnect, serverName: "Terminal");
+            server = new SocketServerProvider(telnetMode, flushOnConnect, serverName: "Terminal", tcpNoDelay: tcpNoDelay);
             server.DataReceived += b => CallCharReceived((byte)b);
 
             server.Start(port);
